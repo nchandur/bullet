@@ -20,20 +20,20 @@ use bullet_lib::{
 
 fn main() {
     // hyperparams to fiddle with
-    let hl_size = 64;
+    let hl_size = 128;
     let dataset_path = "data/viri.vf";
     let superbatches = 200;
     const NUM_OUTPUT_BUCKETS: usize = 8;
     #[rustfmt::skip]
     const BUCKET_LAYOUT: [usize; 32] = [
-        0, 0, 0, 0, 
-        1, 1, 1, 1, 
-        2, 2, 2, 2, 
-        3, 3, 3, 3, 
-        4, 4, 4, 4, 
-        4, 4, 4, 4, 
-        5, 5, 5, 5, 
-        5, 5, 5, 5, 
+        0, 0, 0, 0,
+        1, 1, 1, 1,
+        2, 2, 2, 2,
+        2, 2, 2, 2,
+        3, 3, 3, 3,
+        3, 3, 3, 3,
+        3, 3, 3, 3,
+        3, 3, 3, 3,
     ];
 
     const NUM_INPUT_BUCKETS: usize = get_num_buckets(&BUCKET_LAYOUT);
@@ -84,15 +84,19 @@ fn main() {
     let schedule = TrainingSchedule {
         net_id: "4_input_buckets".to_string(),
         eval_scale: 400.0,
-        steps: TrainingSteps {
-            batch_size: 16_384,
-            batches_per_superbatch: 207,
-            start_superbatch: 1,
-            end_superbatch: superbatches,
-        },
-        wdl_scheduler: wdl::LinearWDL { start: 0.2, end: 0.5 },
-        lr_scheduler: lr::StepLR { start: 0.001, gamma: 0.3, step: 40 },
-        save_rate: 10,
+            steps: TrainingSteps {
+                batch_size: 16_384,
+                batches_per_superbatch: 6104,
+                start_superbatch: 1,
+                end_superbatch: superbatches,
+            },
+            wdl_scheduler: wdl::LinearWDL { start: 0.2, end: 0.5 },
+            lr_scheduler: lr::CosineDecayLR {
+                initial_lr: 0.001,
+                final_lr: 0.00001,
+                final_superbatch: superbatches,
+            },
+        save_rate: 5,
     };
 
     let settings = LocalSettings { threads: 4, test_set: None, output_directory: "checkpoints", batch_queue_size: 64 };
